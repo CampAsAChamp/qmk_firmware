@@ -7,13 +7,12 @@
  *   SYMBOLS, MEDIA, NUMBERS, MOUSE — shared; TO_HOME returns to active OS base layer
  *   GAMING — Windows WASD gaming layout (plain keys, no home-row mods)
  *
- * Cross-platform: see CROSS_PLATFORM.md — OS auto-detect, paired _MAC/_WIN layers,
- * manual toggle on MOUSE layer. Do not enable macOS System Settings Ctrl↔Cmd swap.
+ * Cross-platform: see CROSS_PLATFORM.md — paired _MAC/_WIN layers,
+ * manual toggle on MOUSE layer (no auto-detect). Do not enable macOS System Settings Ctrl↔Cmd swap.
  */
 #include QMK_KEYBOARD_H
 
 #include "./key_indexes.h"
-#include "os_detection.h"
 #include "eeconfig.h"
 
 // Modifier chord aliases (Hyper = Shift+Ctrl+Alt+Cmd, Meh = Shift+Ctrl+Alt)
@@ -46,7 +45,7 @@ enum td_keycodes {
 
 enum custom_keycodes {
     SUPER_ALT_TAB = SAFE_RANGE, // hold modifier + Tab for app switcher (Cmd+Tab Mac, Ctrl+Tab Win)
-    MY_OS_TOGGLE, // MOUSE layer: tap = lock Mac/Win, hold = unlock + re-detect
+    MY_OS_TOGGLE, // MOUSE layer: flip Mac/Win (persisted in EEPROM)
     MY_TO_BASE,   // TO_HOME — jump to BASE_MAC or BASE_WIN based on os_is_mac
 };
 
@@ -78,11 +77,9 @@ bool     is_alt_tab_active = false;
 uint16_t alt_tab_timer     = 0;
 
 // --- Cross-platform OS mode (Mode A only) ---
-// Auto-detect on USB connect/switch; manual_os_locked skips process_detected_host_os_user.
-// EEPROM (config.h EECONFIG_USER_DATA_SIZE) persists manual lock + last OS across power cycles.
-bool     manual_os_locked  = false;
+// Manual toggle only (MY_OS_TOGGLE). EEPROM (config.h EECONFIG_USER_DATA_SIZE) persists
+// the last choice across power cycles; first boot defaults to Windows.
 bool     os_is_mac         = false;
-uint16_t os_toggle_timer   = 0;
 uint16_t os_rgb_timer      = 0;
 bool     os_rgb_active     = false;
 static bool suppress_mouse_layer = false;
@@ -91,8 +88,7 @@ typedef union {
     uint32_t raw;
     struct {
         uint8_t os_is_mac;
-        uint8_t manual_lock;
-        uint8_t reserved[2];
+        uint8_t reserved[3];
     };
 } user_config_t;
 
@@ -103,8 +99,7 @@ static bool is_mac_os(void) {
 }
 
 static void save_user_config(void) {
-    user_config.os_is_mac   = os_is_mac ? 1 : 0;
-    user_config.manual_lock = manual_os_locked ? 1 : 0;
+    user_config.os_is_mac = os_is_mac ? 1 : 0;
     eeconfig_update_user_datablock(&user_config, 0, sizeof(user_config));
 }
 
@@ -114,7 +109,7 @@ static void load_user_config(void) {
     }
 }
 
-// Brief full-keyboard flash after detect/toggle: white = Mac, blue = Windows (~300 ms)
+// Brief full-keyboard flash after toggle: white = Mac, blue = Windows (~300 ms)
 static void flash_os_rgb(bool mac) {
     if (mac) {
         rgb_matrix_set_color_all(255, 255, 255);
@@ -137,23 +132,9 @@ static void apply_os_layer(bool mac) {
     save_user_config();
 }
 
-static void apply_os_from_detection(void) {
-    os_variant_t detected = detected_host_os();
-    apply_os_layer(detected == OS_MACOS || detected == OS_IOS);
-}
-
 void eeconfig_init_user(void) {
     user_config.raw = 0;
     eeconfig_update_user_datablock(&user_config, 0, sizeof(user_config));
-}
-
-// QMK calls this when the host OS is identified (USB enumerate / switcher re-connect)
-bool process_detected_host_os_user(os_variant_t detected_os) {
-    if (manual_os_locked) {
-        return true;
-    }
-    apply_os_layer(detected_os == OS_MACOS || detected_os == OS_IOS);
-    return true;
 }
 
 layer_state_t layer_state_set_user(layer_state_t state) {
@@ -189,7 +170,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      */
 
 /*
- * BASE_MAC — Mac default layer (selected by OS detect or manual toggle)
+ * BASE_MAC — Mac default layer (selected by manual toggle)
  * Same physical layout as BASE_WIN; only OS-specific modifiers and layer targets differ.
  * A/; = LCTL_T (terminal/emacs); D/K = LCMD_T (primary Mac shortcut modifier).
  */
@@ -297,7 +278,7 @@ _______, _______, _______, _______,  _______,                                   
 
 /*
  * MOUSE — same as Mode B, plus MY_OS_TOGGLE on the Tab key
- * Infrequent layer = safe place for OS override (tap flip Mac/Win, hold re-detect).
+ * Infrequent layer = safe place for OS override (flip Mac/Win).
  * See CROSS_PLATFORM.md for USB switcher fallback behavior.
  */
 [MOUSE] = LAYOUT_ergodox_pretty(
@@ -346,14 +327,9 @@ KC_TILDE, _______, _______, _______,  _______, _______,     _______,      ______
 
 void keyboard_post_init_user(void) {
     rgb_matrix_enable();
-    // Restore manual OS lock from EEPROM, else wait for / run auto-detect
+    // Restore last Mac/Win choice from EEPROM
     load_user_config();
-    if (user_config.manual_lock) {
-        manual_os_locked = true;
-        apply_os_layer(user_config.os_is_mac);
-    } else {
-        apply_os_from_detection();
-    }
+    apply_os_layer(user_config.os_is_mac);
 }
 
 // Per-layer RGB helpers — LED indices from key_indexes.h
@@ -374,11 +350,6 @@ static void rgb_indicators_base(void) {
     rgb_matrix_set_color(IDX_H, 255, 149, 0);
     rgb_matrix_set_color(IDX_L4, 255, 0, 0);
     rgb_matrix_set_color(IDX_R1, 255, 0, 0);
-    // White accent on thumb cluster when manual OS lock is active
-    if (manual_os_locked) {
-        rgb_matrix_set_color(IDX_R2, 255, 255, 255);
-        rgb_matrix_set_color(IDX_R3, 255, 255, 255);
-    }
 }
 
 static void rgb_indicators_shortcuts(void) {
@@ -417,7 +388,7 @@ static void rgb_indicators_gaming(void) {
 bool rgb_matrix_indicators_user(void) {
     if (keyboard_config.disable_layer_led) { return false; }
 
-    // Suppress layer colors briefly after OS detect/toggle flash
+    // Suppress layer colors briefly after OS toggle flash
     if (os_rgb_active) {
         return true;
     }
@@ -594,17 +565,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
         case MY_OS_TOGGLE:
-            // Tap: flip Mac↔Win and lock. Hold past TAPPING_TERM: unlock and re-detect host OS.
+            // Flip Mac↔Win on press
             if (record->event.pressed) {
-                os_toggle_timer = timer_read();
-            } else {
-                if (timer_elapsed(os_toggle_timer) > TAPPING_TERM) {
-                    manual_os_locked = false;
-                    apply_os_from_detection();
-                } else {
-                    manual_os_locked = true;
-                    apply_os_layer(!os_is_mac);
-                }
+                apply_os_layer(!os_is_mac);
             }
             return false;
     }

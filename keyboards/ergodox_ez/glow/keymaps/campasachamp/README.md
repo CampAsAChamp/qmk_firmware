@@ -1,6 +1,6 @@
 # campasachamp — ErgoDox EZ Glow
 
-Personal QMK keymap for the ErgoDox EZ Glow. Home-row mods, layered shortcuts, per-layer RGB, and cross-platform Mac/Windows support via firmware OS detection.
+Personal QMK keymap for the ErgoDox EZ Glow. Home-row mods, layered shortcuts, per-layer RGB, and cross-platform Mac/Windows support via a manual layer toggle.
 
 **Keyboard:** `ergodox_ez/glow`  
 **Keymap:** `campasachamp`
@@ -178,7 +178,7 @@ Toggle from **BASE_WIN** thumb cluster (`TG(GAMING)`). Strips home-row mods for 
 | Keycode | Where | Behavior |
 |---------|-------|----------|
 | **SUPER_ALT_TAB** | SHORTCUTS | App switcher (Cmd+Tab / Ctrl+Tab) |
-| **MY_OS_TOGGLE** | MOUSE | Tap: lock Mac↔Win; hold: unlock + re-detect |
+| **MY_OS_TOGGLE** | MOUSE | Flip Mac↔Win (saved to EEPROM) |
 
 ---
 
@@ -198,8 +198,7 @@ Per-layer colors in `rgb_matrix_indicators_user` (LED indices in `key_indexes.h`
 
 **OS feedback:**
 
-- Full-keyboard flash: **white** = Mac, **blue** = Windows (~300 ms on detect/toggle)
-- Manual OS lock: white accent on base thumb cluster
+- Full-keyboard flash: **white** = Mac, **blue** = Windows (~300 ms on toggle)
 - MOUSE layer OS toggle key: white (Mac) or blue (Win)
 
 RGB animations are mostly disabled in `config.h` to save firmware space.
@@ -208,7 +207,7 @@ RGB animations are mostly disabled in `config.h` to save firmware space.
 
 ## Cross-platform (Mac + Windows)
 
-This keymap is used across a MacBook (via USB-C dock) and a Windows PC through a USB switcher. QMK auto-detects the host OS and selects paired `_MAC` / `_WIN` layers; a manual toggle on the MOUSE layer covers USB-switcher edge cases.
+This keymap is used across a MacBook (via USB-C dock) and a Windows PC through a USB switcher. Paired `_MAC` / `_WIN` layers are selected with a manual toggle on the MOUSE layer; the board does not detect the host OS, so toggle after switching machines.
 
 **Before flashing:** reset ErgoDox modifier keys to defaults in macOS System Settings (do not use the per-device Ctrl↔Cmd swap).
 
@@ -225,7 +224,6 @@ From `rules.mk`:
 - Tap dance, combos, caps word
 - RGB matrix (per-key LEDs)
 - Mouse keys, NKRO
-- OS detection
 
 From `config.h`:
 
@@ -239,8 +237,8 @@ From `config.h`:
 
 | File | Purpose |
 |------|---------|
-| `keymap.c` | Layers, tap dances, combos, OS detect, RGB, custom keycodes |
-| `config.h` | Tapping term, OS detection flags, RGB/mouse tuning |
+| `keymap.c` | Layers, tap dances, combos, manual OS toggle, RGB, custom keycodes |
+| `config.h` | Tapping term, RGB/mouse tuning |
 | `rules.mk` | Feature flags |
 | `key_indexes.h` | RGB LED index constants (`IDX_Q`, `IDX_L4`, …) |
 | `README.md` | This document |

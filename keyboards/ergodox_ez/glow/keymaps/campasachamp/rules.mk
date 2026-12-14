@@ -3,9 +3,6 @@
 # details), include the following define:
 # OPT_DEFS += -DLEFT_LEDS
 
-# Cross-platform: OS detection + paired Mac/Win layers (see CROSS_PLATFORM.md)
-OS_DETECTION_ENABLE = yes
-
 # Build Options
 BOOTMAGIC_ENABLE 	= no   	         # Enable Bootmagic Lite
 CAPS_WORD_ENABLE    = yes

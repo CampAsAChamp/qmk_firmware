@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(qce)",
+      "Bash(qcd)",
+      "Bash(qmk compile *)",
+      "Bash(qmk doctor)",
+      "Bash(git submodule status*)"
+    ],
+    "ask": [
+      "Bash(qfe*)",
+      "Bash(qfd*)",
+      "Bash(qmk flash *)"
+    ]
+  }
+}

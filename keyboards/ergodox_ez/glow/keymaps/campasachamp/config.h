@@ -1,8 +1,6 @@
 #pragma once
 
 #define EECONFIG_USER_DATA_SIZE 4
-#define OS_DETECTION_KEYBOARD_RESET
-#define OS_DETECTION_SINGLE_REPORT
 
 // Needed for turning on the 3 layer LEDs and the RGB matrix
 #define ORYX_CONFIGURATOR
