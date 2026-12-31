@@ -198,8 +198,8 @@ TOGGLE_LAYER_COLOR,      _______,      _______,          _______, MO(SHORTCUTS_M
  TD(TD_CAPS_BASIC),     MY_MEH_Z,   MY_HYPER_X, LT(SYMBOLS,KC_C),          KC_V,           KC_B,   LCTL(KC_SPACE),      HYPR(KC_ENTER)       , KC_N       , KC_M        , LT(SYMBOLS,KC_COMMA), MY_HYPER_DOT, MT(MOD_RGUI,KC_SLASH), TD(TD_CAPS_BASIC),
 TOGGLE_LAYER_COLOR,      _______,      _______,          _______, MO(SHORTCUTS_WIN),                                                                           TT(MOUSE)   , KC_LEFT             , KC_UP     , KC_DOWN              , KC_RIGHT          ,
 
-                                                                                 LALT(KC_SPACE), LCTL(LSFT(KC_1)),      TG(GAMING)          , TT(NUMBERS),
-                                                                                                 LCTL(LSFT(KC_2)),      _______             ,
+                                                                                 LALT(KC_SPACE), LWIN(LSFT(KC_1)),      TG(GAMING)          , TT(NUMBERS),
+                                                                                                 LWIN(LSFT(KC_2)),      _______             ,
                                                                        KC_SPACE,      KC_DELETE, LCTL(LSFT(KC_5)),      LGUI(KC_S), KC_ENTER   , KC_BSPC
 ),
 
