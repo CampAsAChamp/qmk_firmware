@@ -44,7 +44,7 @@ enum td_keycodes {
 };
 
 enum custom_keycodes {
-    SUPER_ALT_TAB = SAFE_RANGE, // hold modifier + Tab for app switcher (Cmd+Tab Mac, Ctrl+Tab Win)
+    SUPER_ALT_TAB = SAFE_RANGE, // hold modifier + Tab for app switcher (Cmd+Tab Mac, Alt+Tab Win)
     MY_OS_TOGGLE, // MOUSE layer: flip Mac/Win (persisted in EEPROM)
     MY_TO_BASE,   // TO_HOME — jump to BASE_MAC or BASE_WIN based on os_is_mac
 };
@@ -543,11 +543,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
             break;
         case SUPER_ALT_TAB:
-            // App switcher: register Cmd or Ctrl once, then Tab on each press; release in matrix_scan_user
+            // App switcher: register Cmd or Alt once, then Tab on each press; release in matrix_scan_user
             if (record->event.pressed) {
                 if (!is_alt_tab_active) {
                     is_alt_tab_active = true;
-                    register_code(is_mac_os() ? KC_LGUI : KC_LEFT_CTRL);
+                    register_code(is_mac_os() ? KC_LGUI : KC_LEFT_ALT);
                 }
 
                 alt_tab_timer = timer_read();
@@ -580,10 +580,10 @@ void matrix_scan_user(void) {
         os_rgb_active = false;
     }
 
-    // Release Cmd/Ctrl after SUPER_ALT_TAB idle timeout
+    // Release Cmd/Alt after SUPER_ALT_TAB idle timeout
     if (is_alt_tab_active) {
         if (timer_elapsed(alt_tab_timer) > 750) {
-            unregister_code(is_mac_os() ? KC_LGUI : KC_LEFT_CTRL);
+            unregister_code(is_mac_os() ? KC_LGUI : KC_LEFT_ALT);
             is_alt_tab_active = false;
         }
     }

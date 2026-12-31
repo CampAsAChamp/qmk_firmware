@@ -94,7 +94,7 @@ Hold the **SHORTCUTS** key on the base layer (left side, bottom row).
 
 **Word-delete:** hold SHORTCUTS and press the right-thumb key — Option+Backspace on Mac, Ctrl+Backspace on Windows.
 
-**App switcher:** **SUPER_ALT_TAB** sends Cmd+Tab (Mac) or Ctrl+Tab (Win) with hold-to-repeat Tab behavior.
+**App switcher:** **SUPER_ALT_TAB** sends Cmd+Tab (Mac) or Alt+Tab (Win) with hold-to-repeat Tab behavior.
 
 ---
 
@@ -177,7 +177,7 @@ Toggle from **BASE_WIN** thumb cluster (`TG(GAMING)`). Strips home-row mods for 
 
 | Keycode | Where | Behavior |
 |---------|-------|----------|
-| **SUPER_ALT_TAB** | SHORTCUTS | App switcher (Cmd+Tab / Ctrl+Tab) |
+| **SUPER_ALT_TAB** | SHORTCUTS | App switcher (Cmd+Tab / Alt+Tab) |
 | **MY_OS_TOGGLE** | MOUSE | Flip Mac↔Win (saved to EEPROM) |
 
 ---

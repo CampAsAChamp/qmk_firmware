@@ -68,7 +68,7 @@ After toggling OS, firmware returns to the base layer for RGB feedback (purple M
 | Cut | Cmd + X | Ctrl + X | SHORTCUTS — X key |
 | Close tab | Cmd + W | Ctrl + W | SHORTCUTS — W key |
 | New tab | Cmd + T | Ctrl + T | SHORTCUTS — T key |
-| App switcher | Cmd + Tab | Ctrl + Tab | SHORTCUTS — SUPER_ALT_TAB |
+| App switcher | Cmd + Tab | Alt + Tab | SHORTCUTS — SUPER_ALT_TAB |
 | Home-row outer mod | Ctrl (hold A/;) | Win (hold A/;) | A and ; mod-tap on BASE |
 | Home-row inner mod | Cmd (hold D/K) | Ctrl (hold D/K) | D and K mod-tap on BASE |
 | Spotlight / search | Cmd+Ctrl+Space | Win + S | BASE thumb cluster |
