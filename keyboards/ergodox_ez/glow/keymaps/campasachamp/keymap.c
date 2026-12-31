@@ -382,7 +382,7 @@ static void rgb_indicators_shortcuts(void) {
 
 static void rgb_indicators_gaming(void) {
     rgb_matrix_set_color_all(255, 192, 203);
-    rgb_matrix_set_color(IDX_L4, 255, 255, 255);
+    rgb_matrix_set_color(IDX_L4, 0, 0, 186);
 }
 
 bool rgb_matrix_indicators_user(void) {
